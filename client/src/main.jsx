@@ -301,6 +301,7 @@ function App() {
   );
 }
 function Login({ setUser }) {
+  const [visible, setVisible] = useState(false);
   const [register, setRegister] = useState(false),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
@@ -338,16 +339,28 @@ function Login({ setUser }) {
           Email
           <input name="email" type="email" required />
         </label>
-        <label>
-          Password
-          <input name="password" type="password" minLength={8} required />
+        <div className="password-field">
+          <label htmlFor="account-password">Password</label>
+          <div className="password-control">
+            <input id="account-password" name="password" type={visible ? "text" : "password"}
+              autoComplete={register ? "new-password" : "current-password"} minLength={8} required />
+            <button type="button" aria-label={visible ? "Hide password" : "Show password"}
+              onClick={() => setVisible(!visible)}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                <path d="M2 12Q12 -3 22 12Q12 27 2 12Z" />
+                <circle cx="12" cy="12" r="3" />
+                {visible && <path d="M3 3L21 21" />}
+              </svg>
+            </button>
+          </div>
           {register && (
             <small>
               Use at least 8 characters with uppercase, lowercase, a digit and a
               symbol.
             </small>
           )}
-        </label>
+        </div>
         <p role="alert">{error}</p>
         <button className="primary fullbutton" disabled={busy}>
           {register ? "Register" : "Sign in"}
@@ -355,6 +368,7 @@ function Login({ setUser }) {
         <button
           type="button"
           onClick={() => {
+            setVisible(false);
             setRegister(!register);
             setError("");
           }}

@@ -859,7 +859,7 @@ footer small {
   margin: auto;
   border: 1px solid var(--line);
 }
-.account button:last-child {
+.account > button:last-child {
   margin-top: 20px;
 }
 button:disabled {
@@ -935,4 +935,17 @@ button:disabled {
   padding: 10px;
   border: 1px solid var(--line);
   font: inherit;
+}
+
+.password-control { position: relative; }
+.password-control input { padding-right: 48px; }
+.password-control button {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 44px;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  background: transparent;
+  border: 0;
 }
