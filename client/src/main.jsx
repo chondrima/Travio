@@ -562,7 +562,15 @@ function Checkout({ item, type, user, close }) {
     </div>
   );
 }
+const tripOrders = {
+  latest: (a, b) => b.date.localeCompare(a.date),
+  oldest: (a, b) => a.date.localeCompare(b.date),
+  cheapest: (a, b) => a.total - b.total,
+  priciest: (a, b) => b.total - a.total,
+};
+
 function Trips() {
+  const [order, setOrder] = useState("latest");
   const [filters, setFilters] = useState({}),
     [loading, setLoading] = useState(false);
   const [rows, set] = useState(null),
@@ -613,6 +621,7 @@ function Trips() {
           load(next);
         }}
         onReset={() => {
+          setOrder("latest");
           setFilters({});
           load({});
         }}
@@ -642,6 +651,15 @@ function Trips() {
               )}
             </select>
           </label>
+          <label>
+            Sort by{" "}
+            <select value={order} onChange={(e) => setOrder(e.target.value)}>
+              <option value="latest">Travel date: Latest first</option>
+              <option value="oldest">Travel date: Oldest first</option>
+              <option value="cheapest">Price: Low to high</option>
+              <option value="priciest">Price: High to low</option>
+            </select>
+          </label>
           <button className="primary">Filter</button>
           <button type="reset">Clear</button>
         </fieldset>
@@ -657,7 +675,7 @@ function Trips() {
           }
         />
       ) : (
-        rows.map((b) => (
+        [...rows].sort(tripOrders[order]).map((b) => (
           <article className="booking" key={b._id}>
             <div>
               <span>
