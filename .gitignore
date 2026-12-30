@@ -5,3 +5,17 @@ server/node_modules/
 client/dist/
 server/.env
 .env
+
+# Local credentials, editor state and artifacts
+.DS_Store
+.env.*
+!.env.example
+*.env
+*.pem
+*.key
+*.p12
+.npmrc
+.vercel/
+*.log
+.vscode/*
+!.vscode/tasks.json
