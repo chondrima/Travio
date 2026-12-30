@@ -719,6 +719,9 @@ function Admin() {
               Tours: packages.length,
               Hotels: hotels.length,
               Bookings: data.count,
+              "Paid total (test)": money(data.analytics.revenue),
+              "Paid bookings": data.analytics.paid,
+              "Pending checkout": data.analytics.pending,
             }).map(([key, n]) => (
               <div key={key}>
                 <span>{key}</span>

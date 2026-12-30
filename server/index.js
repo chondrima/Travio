@@ -387,6 +387,26 @@ app.get(
   admin,
   run(async (_, res) =>
     res.json({
+      analytics: (
+        await Booking.aggregate([
+          {
+            $group: {
+              _id: null,
+              revenue: {
+                $sum: {
+                  $cond: [{ $eq: ["$paymentStatus", "paid"] }, "$total", 0],
+                },
+              },
+              paid: {
+                $sum: { $cond: [{ $eq: ["$paymentStatus", "paid"] }, 1, 0] },
+              },
+              pending: {
+                $sum: { $cond: [{ $eq: ["$paymentStatus", "pending"] }, 1, 0] },
+              },
+            },
+          },
+        ])
+      )[0] || { revenue: 0, paid: 0, pending: 0 },
       users: await User.countDocuments(),
       count: await Booking.countDocuments(),
       bookings: await Booking.find().sort({ _id: -1 }).limit(20),

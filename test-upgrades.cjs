@@ -144,6 +144,14 @@ async function test() {
     );
     assert.deepEqual(parallel.map((r) => r.status).sort(), [201, 409]);
     console.log("PASS 4 - Duplicate prevention and rebooking");
+    assert.equal((await call("admin")).analytics.revenue, 0);
+    await local.collection("bookings").insertMany([
+      { paymentStatus: "paid", total: 500 },
+      { paymentStatus: "pending", total: 200 },
+    ]);
+    const stats = (await call("admin")).analytics;
+    assert.deepEqual([stats.paid, stats.pending, stats.revenue], [1, 1, 500]);
+    console.log("PASS 5 - Paid totals and pending count");
   } finally {
     child.kill();
     await client.close();
