@@ -454,13 +454,30 @@ app.post(
 app.get(
   "/api/bookings",
   auth,
-  run(async (req, res) =>
+  run(async (req, res) => {
+    const { date, status } = req.query;
+    const filter = { userId: req.user.id };
+    if (date !== undefined) {
+      check(
+        typeof date === "string" &&
+          /^\d{4}-\d{2}-\d{2}$/.test(date) &&
+          Number.isFinite(Date.parse(date)) &&
+          new Date(date).toISOString().slice(0, 10) === date,
+        "Invalid travel date",
+      );
+      filter.date = date;
+    }
+    if (status !== undefined) {
+      check(
+        ["paid", "pending", "unpaid", "expired", "cancelled"].includes(status),
+        "Invalid status",
+      );
+      filter.paymentStatus = status;
+    }
     res.json(
-      await Booking.find({ userId: req.user.id })
-        .select("-slots -session")
-        .sort({ _id: -1 }),
-    ),
-  ),
+      await Booking.find(filter).select("-slots -session").sort({ _id: -1 }),
+    );
+  }),
 );
 app.post(
   "/api/bookings",

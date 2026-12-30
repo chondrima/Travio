@@ -77,6 +77,22 @@ async function test() {
       await call("auth/register", { ...account, password }, 400);
     token = (await call("auth/register", account)).token;
     console.log("PASS 1 - Registration");
+    const tour = { kind: "tour", itemId: 1, date: "2039-12-01", guests: 1 };
+    const first = await call("bookings", tour, 201);
+    assert.equal(
+      (await call("bookings?date=2039-12-01&status=unpaid")).length,
+      1,
+    );
+    assert.equal((await call("bookings?status=paid")).length, 0);
+    await call("bookings?date=2039-02-30", null, 400);
+    await call("bookings?status=fake", null, 400);
+    const originalToken = token;
+    token = (
+      await call("auth/register", { ...account, email: "other@example.org" })
+    ).token;
+    assert.equal((await call("bookings?status=unpaid")).length, 0);
+    token = originalToken;
+    console.log("PASS 2 - Trip filters");
   } finally {
     child.kill();
     await client.close();

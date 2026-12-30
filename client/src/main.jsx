@@ -549,9 +549,13 @@ function Checkout({ item, type, user, close }) {
   );
 }
 function Trips() {
+  const [filters, setFilters] = useState({}),
+    [loading, setLoading] = useState(false);
   const [rows, set] = useState(null),
     [error, fail] = useState("");
-  async function load() {
+  async function load(params = filters) {
+    setLoading(true);
+    fail("");
     try {
       const session = new URLSearchParams(window.location.search).get(
         "session",
@@ -560,9 +564,11 @@ function Trips() {
         await api.post("/bookings/verify", { session });
         history.replaceState(history.state, "", "/bookings");
       }
-      set((await api.get("/bookings")).data);
+      set((await api.get("/bookings", { params })).data);
     } catch (e) {
       fail(errorText(e));
+    } finally {
+      setLoading(false);
     }
   }
   useEffect(() => {
@@ -583,10 +589,59 @@ function Trips() {
       text="Booking details and payment status"
     >
       <p role="alert">{error}</p>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          const next = Object.fromEntries(
+            [...new FormData(e.currentTarget)].filter(([, v]) => v),
+          );
+          setFilters(next);
+          load(next);
+        }}
+        onReset={() => {
+          setFilters({});
+          load({});
+        }}
+      >
+        <fieldset
+          disabled={loading}
+          style={{
+            display: "flex",
+            gap: 12,
+            alignItems: "center",
+            flexWrap: "wrap",
+            padding: 16,
+            border: "1px solid var(--line)",
+          }}
+        >
+          <label>
+            Travel date <input type="date" name="date" />
+          </label>
+          <label>
+            Status{" "}
+            <select name="status">
+              <option value="">All</option>
+              {["paid", "pending", "unpaid", "expired", "cancelled"].map(
+                (s) => (
+                  <option key={s}>{s}</option>
+                ),
+              )}
+            </select>
+          </label>
+          <button className="primary">Filter</button>
+          <button type="reset">Clear</button>
+        </fieldset>
+      </form>
       {!rows ? (
         !error && "Loading…"
       ) : !rows.length ? (
-        <Empty text="No bookings yet." />
+        <Empty
+          text={
+            Object.keys(filters).length
+              ? "No matching trips."
+              : "No bookings yet."
+          }
+        />
       ) : (
         rows.map((b) => (
           <article className="booking" key={b._id}>
