@@ -347,6 +347,26 @@ app.get(
     );
   }),
 );
+app.patch(
+  "/api/messages/:id",
+  auth,
+  admin,
+  run(async (req, res) => {
+    const { id } = req.params;
+    check(mongoose.isObjectIdOrHexString(id), "Invalid message ID");
+    const { status } = req.body;
+    check(["new", "resolved"].includes(status), "Invalid message status");
+    for (const inbox of [Message, ContactMessage]) {
+      const row = await inbox.findByIdAndUpdate(
+        id,
+        { $set: { status } },
+        { new: true },
+      );
+      if (row) return res.json(row);
+    }
+    check(false, "Message not found", 404);
+  }),
+);
 app.get(
   "/api/admin",
   auth,

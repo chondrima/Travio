@@ -675,6 +675,26 @@ function Trips() {
   );
 }
 function Admin() {
+  const [busy, markBusy] = useState(false);
+  async function changeStatus(m) {
+    markBusy(true);
+    fail("");
+    try {
+      const result = await api.patch("/messages/" + m._id, {
+        status: m.status === "resolved" ? "new" : "resolved",
+      });
+      set((previous) => ({
+        ...previous,
+        messages: previous.messages.map((row) =>
+          row._id === m._id ? result.data : row,
+        ),
+      }));
+    } catch (e) {
+      fail(errorText(e));
+    } finally {
+      markBusy(false);
+    }
+  }
   const [data, set] = useState(null),
     [error, fail] = useState("");
   useEffect(() => {
@@ -719,7 +739,11 @@ function Admin() {
             {data.messages.map((m) => (
               <p key={m._id}>
                 {m.name} ({m.email}) · {m.message} ·{" "}
-                {m.delivered ? "Email submitted" : "Stored only"}
+                {m.delivered ? "Email submitted" : "Stored only"} ·{" "}
+                {m.status || "new"}
+                <button disabled={busy} onClick={() => changeStatus(m)}>
+                  {m.status === "resolved" ? "Reopen" : "Mark resolved"}
+                </button>
               </p>
             ))}
           </div>

@@ -93,6 +93,40 @@ async function test() {
     assert.equal((await call("bookings?status=unpaid")).length, 0);
     token = originalToken;
     console.log("PASS 2 - Trip filters");
+    await call(
+      "messages",
+      { name: "Tester", email: account.email, message: "Help" },
+      201,
+    );
+    await call("messages", null, 403);
+    await call(
+      "messages/000000000000000000000000",
+      { status: "resolved" },
+      403,
+      "PATCH",
+    );
+    const local = client.db();
+    await local
+      .collection("users")
+      .updateOne({ email: account.email }, { $set: { role: "admin" } });
+    token = (await call("auth/login", account)).token;
+    await call(
+      "contact",
+      { name: "Tester", email: account.email, message: "Legacy" },
+      201,
+    );
+    const messages = await call("messages");
+    assert.equal(messages.length, 2);
+    for (const m of messages) {
+      const path = "messages/" + m._id;
+      await call(path, { status: "unknown" }, 400, "PATCH");
+      for (const status of ["resolved", "new"])
+        assert.equal(
+          (await call(path, { status }, 200, "PATCH")).status,
+          status,
+        );
+    }
+    console.log("PASS 3 - Inbox permissions and status");
   } finally {
     child.kill();
     await client.close();
