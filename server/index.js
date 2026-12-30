@@ -52,7 +52,7 @@ const messageFields = {
 };
 const ContactMessage = model("ContactMessage", messageFields);
 const Message = model("Message", messageFields);
-const Booking = model("Booking", {
+const bookingFields = {
   userId: mongoose.Schema.Types.ObjectId,
   reference: { type: String, unique: true, sparse: true },
   kind: String,
@@ -67,7 +67,21 @@ const Booking = model("Booking", {
   paymentStatus: String,
   slots: { type: [String], default: undefined, unique: true, sparse: true },
   session: String,
-});
+};
+const bookingSchema = new mongoose.Schema(bookingFields, { timestamps: true });
+// Database uniqueness also protects simultaneous submissions.
+bookingSchema.index(
+  { userId: 1, itemId: 1, date: 1 },
+  {
+    unique: true,
+    name: "active_tour",
+    partialFilterExpression: {
+      kind: "tour",
+      paymentStatus: { $in: ["pending", "unpaid", "paid"] },
+    },
+  },
+);
+const Booking = mongoose.model("Booking", bookingSchema);
 try {
   await mongoose.connect(env.MONGODB_URI, { serverSelectionTimeoutMS: 8000 });
 } catch {
@@ -504,6 +518,16 @@ app.post(
   auth,
   run(async (req, res) => {
     const { data, ok } = await quote(req.body);
+    if (data.kind === "tour") {
+      const duplicate = await Booking.exists({
+        userId: req.user.id,
+        kind: "tour",
+        itemId: data.itemId,
+        date: data.date,
+        paymentStatus: { $in: ["pending", "unpaid", "paid"] },
+      });
+      check(!duplicate, "You already booked this tour for this date.", 409);
+    }
     check(ok, "Insufficient availability", 409);
     check(
       stripe || env.ALLOW_UNPAID === "true",

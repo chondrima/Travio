@@ -127,6 +127,23 @@ async function test() {
         );
     }
     console.log("PASS 3 - Inbox permissions and status");
+    await call("bookings", tour, 409);
+    await call("bookings/" + first.reference, null, 204, "DELETE");
+    await call("bookings", tour, 201);
+    const parallel = await Promise.all(
+      [1, 2].map(() =>
+        fetch("http://127.0.0.1:51591/api/bookings", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: "Bearer " + token,
+          },
+          body: JSON.stringify({ ...tour, date: "2039-12-02" }),
+        }),
+      ),
+    );
+    assert.deepEqual(parallel.map((r) => r.status).sort(), [201, 409]);
+    console.log("PASS 4 - Duplicate prevention and rebooking");
   } finally {
     child.kill();
     await client.close();
