@@ -9,6 +9,7 @@
   "devDependencies": {
     "concurrently": "^9.1.2",
     "mongodb-memory-server-core": "^10.4.3",
+    "playwright": "^1.66.1",
     "prettier": "^3.10.3"
   }
 }
