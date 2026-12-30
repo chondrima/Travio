@@ -707,6 +707,7 @@ function Trips() {
   );
 }
 function Admin() {
+  const [inbox, setInbox] = useState("All");
   const [busy, markBusy] = useState(false);
   async function changeStatus(m) {
     markBusy(true);
@@ -729,6 +730,13 @@ function Admin() {
   }
   const [data, set] = useState(null),
     [error, fail] = useState("");
+  const messages = data?.messages ?? [];
+  const resolved = messages.filter((m) => m.status === "resolved");
+  const groups = {
+    All: messages,
+    New: messages.filter((m) => m.status !== "resolved"),
+    Resolved: resolved,
+  };
   useEffect(() => {
     Promise.all([api.get("/admin"), api.get("/messages")])
       .then(([a, m]) => set({ ...a.data, messages: m.data }))
@@ -771,7 +779,20 @@ function Admin() {
           </div>
           <div className="admin-table">
             <h3>Support inbox</h3>
-            {data.messages.map((m) => (
+            <div className="inbox-filters" role="group" aria-label="Message status">
+              {Object.entries(groups).map(([status, items]) => (
+                <button key={status} type="button" aria-pressed={inbox === status}
+                  onClick={() => setInbox(status)}>
+                  {status} ({items.length})
+                </button>
+              ))}
+            </div>
+            {!groups[inbox].length && (
+              <p role="status">
+                {inbox === "All" ? "No messages yet." : "No " + inbox.toLowerCase() + " messages."}
+              </p>
+            )}
+            {groups[inbox].map((m) => (
               <p key={m._id}>
                 {m.name} ({m.email}) · {m.message} ·{" "}
                 {m.delivered ? "Email submitted" : "Stored only"} ·{" "}

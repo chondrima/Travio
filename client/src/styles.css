@@ -949,3 +949,16 @@ button:disabled {
   background: transparent;
   border: 0;
 }
+
+.inbox-filters { display: flex; flex-wrap: wrap; gap: 8px; }
+.inbox-filters button {
+  background: white;
+  color: #35534a;
+  padding: 9px 14px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+}
+.inbox-filters button[aria-pressed="true"] {
+  background: #35534a;
+  color: white;
+}
