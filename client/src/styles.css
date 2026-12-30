@@ -962,3 +962,27 @@ button:disabled {
   background: #35534a;
   color: white;
 }
+
+.stats.booking-summary {
+  grid-template-columns: 1fr 1fr 1.5fr;
+  margin: 24px 0;
+}
+.booking-summary strong {
+  font-size: clamp(24px, 3vw, 34px);
+  overflow-wrap: anywhere;
+}
+.booking-summary[aria-busy="true"] {
+  opacity: 0.65;
+}
+@media (max-width: 680px) {
+  .stats.booking-summary {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .booking-summary > div {
+    padding: 14px;
+  }
+  .booking-summary > div:last-child {
+    grid-column: 1 / -1;
+  }
+}

@@ -569,6 +569,33 @@ const tripOrders = {
   priciest: (a, b) => b.total - a.total,
 };
 
+function BookingSummary({ bookings, loading }) {
+  const paid = bookings.filter((booking) => booking.paymentStatus === "paid");
+  const spent = paid.reduce((sum, booking) => sum + booking.total, 0);
+
+  return (
+    <section
+      className="stats booking-summary"
+      aria-label="Booking summary"
+      aria-live="polite"
+      aria-busy={loading}
+    >
+      <div>
+        <span>Total Bookings</span>
+        <strong>{bookings.length}</strong>
+      </div>
+      <div>
+        <span>Paid Bookings</span>
+        <strong>{paid.length}</strong>
+      </div>
+      <div>
+        <span>Total Spent</span>
+        <strong>{money(spent)}</strong>
+      </div>
+    </section>
+  );
+}
+
 function Trips() {
   const [order, setOrder] = useState("latest");
   const [filters, setFilters] = useState({}),
@@ -610,6 +637,7 @@ function Trips() {
       title="Your journeys, together."
       text="Booking details and payment status"
     >
+      {rows && <BookingSummary bookings={rows} loading={loading} />}
       <p role="alert">{error}</p>
       <form
         onSubmit={(e) => {
