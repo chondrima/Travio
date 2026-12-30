@@ -341,6 +341,12 @@ function Login({ setUser }) {
         <label>
           Password
           <input name="password" type="password" minLength={8} required />
+          {register && (
+            <small>
+              Use at least 8 characters with uppercase, lowercase, a digit and a
+              symbol.
+            </small>
+          )}
         </label>
         <p role="alert">{error}</p>
         <button className="primary fullbutton" disabled={busy}>

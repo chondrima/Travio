@@ -230,6 +230,13 @@ app.post(
     );
     let user;
     if (req.path.endsWith("register")) {
+      check(
+        /[A-Z]/.test(password) &&
+          /[a-z]/.test(password) &&
+          /[0-9]/.test(password) &&
+          /[^a-zA-Z0-9\s]/.test(password),
+        "Include uppercase, lowercase, a number and a symbol.",
+      );
       user = await User.create({
         email,
         name: clean(req.body.name),

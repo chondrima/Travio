@@ -18,7 +18,7 @@ async function test() {
     for (const [k, v] of Object.entries({
       name: "Test",
       email,
-      password: "test-only-987",
+      password: "Test-only-987",
     }))
       await page.fill("[name=" + k + "]", v);
     await click("Register");
